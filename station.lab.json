@@ -1,0 +1,13 @@
+{
+  "http_listen": "127.0.0.1:18080",
+  "ha_peer": "127.0.0.1",
+  "callback_url": "http://127.0.0.1:18081/api/doorlink/lab",
+  "floor": "6",
+  "device": {
+    "brand": "dnake",
+    "protocol": "3",
+    "family": "1",
+    "sip": "resident@127.0.0.2:15060",
+    "stations": [{"sip": "entrance@127.0.0.3:15061"}]
+  }
+}

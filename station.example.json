@@ -1,0 +1,22 @@
+{
+  "http_listen": "192.0.2.10:18080",
+  "access_token_file": "/config/access.token",
+  "data_dir": "/data",
+  "keep_recordings": 50,
+  "device": {
+    "brand": "dnake",
+    "protocol": "3",
+    "sip": "10010602@198.51.100.20:5060",
+    "family": "2",
+    "stations": [
+      {"name": "一楼入口", "sip": "10019901@198.51.100.1:5060"}
+    ]
+  },
+  "floor": "6",
+  "dnake_control": {
+    "station": "10019901@198.51.100.1:5060",
+    "build": 1,
+    "unit": 1,
+    "elevator": 0
+  }
+}

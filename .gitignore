@@ -1,0 +1,16 @@
+/config/*
+!/config/.gitkeep
+/data/*
+!/data/.gitkeep
+/dist/
+/doorlink
+*.token
+.env
+__pycache__/
+*.pyc
+*.pcap*
+*.mp4
+*.h264
+*.log
+*.pem
+*.key

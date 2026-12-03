@@ -1,0 +1,119 @@
+# Enable packages in configuration.yaml, then copy this file into packages/.
+# Set the four keys from secrets.example.yaml in your own secrets.yaml.
+rest:
+  - resource: !secret doorlink_status_url
+    headers:
+      Authorization: !secret doorlink_authorization
+    scan_interval: 2
+    timeout: 5
+    sensor:
+      - name: DoorLink Last Call
+        unique_id: doorlink_local_last_call
+        value_template: "{{ value_json.last_call.id if value_json.last_call else 'none' }}"
+        json_attributes:
+          - active_call
+          - last_call
+          - discovery
+          - control_backend_configured
+          - automatic_unlock
+
+template:
+  - binary_sensor:
+      - name: DoorLink Ringing
+        unique_id: doorlink_local_ringing
+        device_class: sound
+        availability: "{{ states('sensor.doorlink_last_call') not in ['unknown', 'unavailable'] }}"
+        state: "{{ state_attr('sensor.doorlink_last_call', 'active_call') is not none }}"
+      - name: DoorLink Online
+        unique_id: doorlink_local_online
+        device_class: connectivity
+        state: >-
+          {% set d = state_attr('sensor.doorlink_last_call', 'discovery') %}
+          {{ states('sensor.doorlink_last_call') not in ['unknown', 'unavailable'] and d is mapping and d.get('listening', false) }}
+
+rest_command:
+  doorlink_control:
+    url: !secret doorlink_control_url
+    method: POST
+    headers:
+      Authorization: !secret doorlink_authorization
+    content_type: application/json
+    payload: "{{ {'event': event, 'station': station | default(''), 'call_id': call_id | default('')} | to_json }}"
+    timeout: 10
+
+script:
+  doorlink_unlock:
+    alias: DoorLink 打开入口
+    mode: single
+    sequence:
+      - action: rest_command.doorlink_control
+        data:
+          event: unlock
+          station: !secret doorlink_front_station
+        response_variable: result
+      - if: "{{ result.status != 200 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              title: DoorLink 操作未确认
+              message: "开门返回 HTTP {{ result.status }}，请检查日志与现场结果，不要连续重试。"
+          - stop: "门禁未确认受理，请检查 DoorLink 日志及现场结果。"
+            error: true
+  doorlink_elevator_down:
+    alias: DoorLink 呼叫电梯下行
+    mode: single
+    sequence:
+      - action: rest_command.doorlink_control
+        data:
+          event: appoint
+        response_variable: result
+      - if: "{{ result.status != 200 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              title: DoorLink 操作未确认
+              message: "呼梯返回 HTTP {{ result.status }}，请检查日志与现场结果，不要连续重试。"
+          - stop: "梯控未确认受理，请先检查现场结果，不要连续重试。"
+            error: true
+  doorlink_hangup:
+    alias: DoorLink 挂断
+    mode: single
+    sequence:
+      - variables:
+          active: "{{ state_attr('sensor.doorlink_last_call', 'active_call') }}"
+      - condition: template
+        value_template: "{{ active is mapping and active.get('call_id', '') != '' }}"
+      - action: rest_command.doorlink_control
+        data:
+          event: bye
+          call_id: "{{ active.call_id }}"
+        response_variable: result
+      - if: "{{ result.status != 200 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              title: DoorLink 操作未确认
+              message: "挂断返回 HTTP {{ result.status }}，通话可能已结束。"
+          - stop: "挂断未确认，通话可能已经结束。"
+            error: true
+
+automation:
+  - id: doorlink_local_ring_notification
+    alias: DoorLink 来电通知
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.doorlink_last_call
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and trigger.from_state.state not in ['unknown', 'unavailable']
+             and trigger.to_state.state not in ['unknown', 'unavailable', 'none']
+             and trigger.from_state.state != trigger.to_state.state }}
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: 门禁来电
+          message: "有人呼叫本户。入口：{{ trigger.to_state.attributes.last_call.from }}。请打开 DoorLink 查看。"
+      # For phone delivery, append your own notify.mobile_app_* action here.

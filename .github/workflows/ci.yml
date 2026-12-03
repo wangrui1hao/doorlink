@@ -1,0 +1,20 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux-amd64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg ripgrep
+      - run: go mod verify && go vet ./... && go test -race ./...
+      - run: ./scripts/rehearse.sh
+      - run: docker build -t doorlink:local .
+      - run: ./scripts/test_container.sh

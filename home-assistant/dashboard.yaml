@@ -1,0 +1,33 @@
+type: vertical-stack
+cards:
+  - type: entities
+    title: DoorLink 门禁
+    entities:
+      - entity: binary_sensor.doorlink_online
+        name: 服务在线
+      - entity: binary_sensor.doorlink_ringing
+        name: 正在来电
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: 打开入口
+        icon: mdi:door-open
+        tap_action:
+          action: perform-action
+          perform_action: script.doorlink_unlock
+          confirmation:
+            text: 确认打开入口？
+      - type: button
+        name: 电梯下行
+        icon: mdi:elevator-down
+        tap_action:
+          action: perform-action
+          perform_action: script.doorlink_elevator_down
+          confirmation:
+            text: 确认呼叫电梯下行？
+      - type: button
+        name: 挂断
+        icon: mdi:phone-hangup
+        tap_action:
+          action: perform-action
+          perform_action: script.doorlink_hangup

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoorLink 门禁</title><link rel="stylesheet" href="/style.css">
+<main>
+<header><span class="eyebrow">本地门禁 · DNAKE V3</span><h1>DoorLink</h1><p>来电、开门与录像，在家中掌握。</p></header>
+<form id="login"><label for="token">访问令牌</label><div class="row"><input id="token" type="password" autocomplete="current-password" required minlength="32"><button>连接</button></div><p class="hint">令牌仅在当前页面内存中使用，关闭页面后需重新输入。</p></form>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="dashboard" hidden>
+<div class="row"><h2>设备状态</h2><button id="logout" class="secondary">退出</button></div>
+<p id="status"></p><p id="ring" role="status" aria-live="polite"></p>
+<div id="doors" class="actions"></div>
+<div class="actions"><button id="elevator">呼叫电梯下行</button><button id="hangup" class="secondary">挂断当前来电</button></div>
+<p class="hint">控制结果表示设备受理情况，门是否打开、电梯是否到站需要现场确认。</p>
+<h2>来电记录</h2><p id="storage" class="hint"></p><div id="recordings"></div>
+<video id="player" controls playsinline muted hidden></video><a id="download" hidden download="doorlink.mp4">下载当前录像</a>
+</section>
+<footer>本地运行 · 自动开门默认关闭</footer>
+</main><script src="/app.js" defer></script>
+</html>

@@ -1,0 +1,10 @@
+*
+!*.go
+!go.mod
+!go.sum
+!web/
+!web/**
+!Dockerfile
+!LICENSE
+!third_party/
+!third_party/**
